@@ -1,6 +1,13 @@
 <?php
+session_start();
+// Jika belum login, tendang kembali ke halaman login.php
+if (!isset($_SESSION['status']) || $_SESSION['status'] != 'login') {
+    header("Location: login.php");
+    exit;
+}
+
 include 'koneksi.php'; // Sesuaikan nama file koneksimu
-// Ambil parameter page dari URL, jika tidak ada set default ke 'dashboard'
+// Ambil parameter page dari URL, jika tidak ada set default ke 'dasboard'
 $page = isset($_GET['page']) ? $_GET['page'] : 'dasboard';
 // Jika di koneksi.php variabelnya bernama $koneksi
 if (isset($koneksi)) {
@@ -34,7 +41,7 @@ $query_log = mysqli_query($conn, "
     <!-- NAVBAR UTAMA -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
         <div class="container-fluid px-4">
-            <a class="navbar-brand fw-bold" href="index.php?page=dashboard">
+            <a class="navbar-brand fw-bold" href="index.php?page=dasboard">
                 <i class="fa-solid fa-warehouse me-2 text-warning"></i>SISTEM MANAJEMEN GUDANG
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -43,8 +50,8 @@ $query_log = mysqli_query($conn, "
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto gap-1">
                     <li class="nav-item">
-                        <a class="nav-link <?= (in_array($page, ['dashboard', 'dasboard'])) ? 'active fw-bold text-warning' : ''; ?>" href="index.php?page=dashboard">
-                            <i class="fa-solid fa-gauge me-1"></i> Dashboard
+                        <a class="nav-link <?= ($page == 'dasboard') ? 'active fw-bold text-warning' : ''; ?>" href="index.php?page=dasboard">
+                            <i class="fa-solid fa-gauge me-1"></i> Dasboard
                         </a>
                     </li>
                     <li class="nav-item">
@@ -61,6 +68,7 @@ $query_log = mysqli_query($conn, "
                         <a class="nav-link <?= (in_array($page, ['pengiriman', 'tambah_pengiriman'])) ? 'active fw-bold text-warning' : ''; ?>" href="index.php?page=pengiriman">
                             <i class="fa-solid fa-paper-plane me-1"></i> Barang Keluar
                         </a>
+
                     </li>
                     <li class="nav-item">
                         <a class="nav-link <?= (in_array($page, ['transfer', 'tambah_transfer'])) ? 'active fw-bold text-warning' : ''; ?>" href="index.php?page=transfer">
@@ -72,7 +80,15 @@ $query_log = mysqli_query($conn, "
                             <i class="fa-solid fa-clock-rotate-left me-1"></i> Riwayat Mutasi
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= ($page == 'admin_log') ? 'active fw-bold text-warning' : ''; ?>" href="index.php?page=admin_log">
+                            <i class="fa-solid fa-shield-halved me-1"></i> Audit Log
+                        </a>
+                    </li>
                 </ul>
+            <a href="logout.php" class="btn btn-danger btn-sm">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
             </div>
         </div>
     </nav>
@@ -83,11 +99,8 @@ $query_log = mysqli_query($conn, "
         switch ($page) {
             case 'barang':
             case 'data_barang':
-                if (file_exists('data_barang.php')) {
-                    include 'data_barang.php';
-                } elseif (file_exists('barang.php')) {
-                    include 'barang.php';
-                }
+                if (file_exists('data_barang.php')) include 'data_barang.php';
+                elseif (file_exists('barang.php')) include 'barang.php';
                 break;
 
             case 'tambah_barang':
@@ -130,12 +143,14 @@ $query_log = mysqli_query($conn, "
                 if (file_exists('mutasi_stok.php')) include 'mutasi_stok.php';
                 break;
 
-            case 'dasboard':
+            case 'admin':
+            case 'admin_log':
+                    include 'admin.php';
+                break;
+                
             case 'dasboard':
             default:
-                if (file_exists('dasboard.php')) {
-                    include 'dasboard.php';
-                } elseif (file_exists('dasboard.php')) {
+              if (file_exists('dasboard.php')) {
                     include 'dasboard.php';
                 }
                 break;
